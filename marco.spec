@@ -5,15 +5,16 @@
 Summary:	MATE Desktop window manager
 Summary(pl.UTF-8):	Zarządca okien środowiska MATE Desktop
 Name:		marco
-Version:	1.28.1
+Version:	1.28.2
 Release:	1
 License:	LGPL v2+ and GPL v2+
 Group:		X11/Window Managers
-Source0:	https://pub.mate-desktop.org/releases/1.28/%{name}-%{version}.tar.xz
-# Source0-md5:	1d627834570fb84b0145b2715ed4c46c
+#Source0Download: https://github.com/mate-desktop/marco/releases
+Source0:	https://github.com/mate-desktop/marco/releases/download/v%{version}/%{name}-%{version}.tar.xz
+# Source0-md5:	9026acf150603493c2bc14a4656d9737
 URL:		https://wiki.mate-desktop.org/mate-desktop/components/marco/
 BuildRequires:	autoconf >= 2.58
-BuildRequires:	automake
+BuildRequires:	automake >= 1:1.11
 BuildRequires:	desktop-file-utils
 BuildRequires:	gdk-pixbuf2-devel >= 2.0
 BuildRequires:	gettext-tools >= 0.19.8
@@ -27,6 +28,7 @@ BuildRequires:	pango-devel >= 1:1.2.0
 BuildRequires:	pkgconfig
 BuildRequires:	rpmbuild(find_lang) >= 1.36
 BuildRequires:	rpmbuild(macros) >= 1.592
+BuildRequires:	sed >= 4.0
 BuildRequires:	startup-notification-devel >= 0.7
 BuildRequires:	tar >= 1:1.22
 BuildRequires:	xorg-lib-libICE-devel
@@ -44,10 +46,10 @@ BuildRequires:	xorg-lib-libXrender-devel
 BuildRequires:	xorg-lib-libXres-devel >= 1.2.0
 BuildRequires:	xz
 BuildRequires:	yelp-tools
-Requires:	%{name}-libs = %{version}-%{release}
-Requires:	glib2 >= 1:2.68.0
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
+Requires:	glib2%{?_isa} >= 1:2.68.0
 Requires:	gsettings-desktop-schemas
-Requires:	gtk+3 >= 3.22.0
+Requires:	gtk+3%{?_isa} >= 3.22.0
 Requires:	mate-icon-theme
 Requires:	mate-settings-daemon
 Requires:	zenity
@@ -68,13 +70,13 @@ pakietu GNOME Metacity.
 Summary:	Marco (MATE window manager) library
 Summary(pl.UTF-8):	Biblioteka Macro (zarządcy okien MATE)
 Group:		X11/Libraries
-Requires:	glib2 >= 1:2.68.0
-Requires:	gtk+3 >= 3.22.0
-Requires:	mate-desktop-libs >= 1.27.1
-Requires:	pango >= 1:1.2.0
-Requires:	startup-notification >= 0.7
-Requires:	xorg-lib-libXcomposite >= 0.3
-Requires:	xorg-lib-libXres >= 1.2.0
+Requires:	glib2%{?_isa} >= 1:2.68.0
+Requires:	gtk+3%{?_isa} >= 3.22.0
+Requires:	mate-desktop-libs%{?_isa} >= 1.27.1
+Requires:	pango%{?_isa} >= 1:1.2.0
+Requires:	startup-notification%{?_isa} >= 0.7
+Requires:	xorg-lib-libXcomposite%{?_isa} >= 0.3
+Requires:	xorg-lib-libXres%{?_isa} >= 1.2.0
 Obsoletes:	mate-window-manager-libs < 1.8.0
 
 %description libs
@@ -89,10 +91,10 @@ MATE).
 Summary:	Development files for Marco (Mate window manager)
 Summary(pl.UTF-8):	Pliki programistyczne Marco (zarządcy okien MATE)
 Group:		Development/Libraries
-Requires:	%{name}-libs = %{version}-%{release}
-Requires:	glib2-devel >= 1:2.68.0
-Requires:	gtk+3-devel >= 3.22.0
-Requires:	mate-desktop-devel >= 1.27.1
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
+Requires:	glib2-devel%{?_isa} >= 1:2.68.0
+Requires:	gtk+3-devel%{?_isa} >= 3.22.0
+Requires:	mate-desktop-devel%{?_isa} >= 1.27.1
 Obsoletes:	mate-window-manager-devel < 1.8.0
 
 %description devel
@@ -107,6 +109,7 @@ Summary(pl.UTF-8):	Motywy dla zarządcy okien MATE
 Group:		Themes/GTK+
 Requires:	%{name} = %{version}-%{release}
 Obsoletes:	mate-window-manager-themes < 1.8.0
+BuildArch:	noarch
 
 %description themes
 Themes for MATE Window Manager.
@@ -117,7 +120,10 @@ Motywy dla zarządcy okien MATE
 %prep
 %setup -q
 
+%{__sed} -i -e '/po\/Makefile\.in/d' configure.ac
+
 %build
+%{__gettextize}
 %{__libtoolize}
 %{__aclocal} -I m4
 %{__autoconf}
@@ -184,14 +190,14 @@ rm -rf $RPM_BUILD_ROOT
 
 %files libs
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libmarco-private.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/libmarco-private.so.2
+%{_libdir}/libmarco-private.so.*.*.*
+%ghost %{_libdir}/libmarco-private.so.2
 
 %files devel
 %defattr(644,root,root,755)
 %attr(755,root,root) %{_bindir}/marco-theme-viewer
 %attr(755,root,root) %{_bindir}/marco-window-demo
-%attr(755,root,root) %{_libdir}/libmarco-private.so
+%{_libdir}/libmarco-private.so
 %{_includedir}/marco-1
 %{_pkgconfigdir}/libmarco-private.pc
 %{_mandir}/man1/marco-theme-viewer.1*

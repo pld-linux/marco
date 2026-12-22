@@ -1,0 +1,18 @@
+sn_startup_sequence_get_last_active_time takes long* args
+--- marco-1.28.2/src/core/screen.c.orig	2026-01-21 22:55:29.000000000 +0100
++++ marco-1.28.2/src/core/screen.c	2026-12-22 21:59:00.621426602 +0100
+@@ -2729,12 +2729,11 @@ collect_timed_out_foreach (void *element
+   SnStartupSequence *sequence = element;
+   double elapsed;
+ 
+-  time_t tv_sec;
+-  suseconds_t  tv_usec;
++  long tv_sec, tv_usec;
+   gint64 tv;
+ 
+   sn_startup_sequence_get_last_active_time (sequence, &tv_sec, &tv_usec);
+-  tv = (tv_sec * G_USEC_PER_SEC) + tv_usec;
++  tv = (((gint64)tv_sec) * G_USEC_PER_SEC) + tv_usec;
+   elapsed = (ctod->now - tv) / 1000.0;
+ 
+   meta_topic (META_DEBUG_STARTUP,

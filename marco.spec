@@ -6,12 +6,13 @@ Summary:	MATE Desktop window manager
 Summary(pl.UTF-8):	Zarządca okien środowiska MATE Desktop
 Name:		marco
 Version:	1.28.2
-Release:	1
+Release:	2
 License:	LGPL v2+ and GPL v2+
 Group:		X11/Window Managers
 #Source0Download: https://github.com/mate-desktop/marco/releases
 Source0:	https://github.com/mate-desktop/marco/releases/download/v%{version}/%{name}-%{version}.tar.xz
 # Source0-md5:	9026acf150603493c2bc14a4656d9737
+Patch0:		%{name}-types.patch
 URL:		https://wiki.mate-desktop.org/mate-desktop/components/marco/
 BuildRequires:	autoconf >= 2.58
 BuildRequires:	automake >= 1:1.11
@@ -119,6 +120,7 @@ Motywy dla zarządcy okien MATE
 
 %prep
 %setup -q
+%patch -P0 -p1
 
 %{__sed} -i -e '/po\/Makefile\.in/d' configure.ac
 
